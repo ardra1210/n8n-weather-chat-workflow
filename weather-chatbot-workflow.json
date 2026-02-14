@@ -1,0 +1,144 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "58a0ec83-a5d9-4f0a-baf4-f7c77d157100",
+      "name": "When chat message received",
+      "webhookId": "114b12a3-528e-404a-ad88-714ee9f719c7"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a smart weather agent that helps users by telling them the current weather in their city. Use the Tool DateandTime for getting date and time information.\n\nYou have access to a tool called ' getWeather' , which returns current weather based on a city name. For date use the DateandTime tool\n\nInstructions\n- If the user does not give a city, ask for it.\n-Once you have the city, call 'getweather' with it.\n-From the AI response , extract:\n  -Temperature: main.temp\n  -Condition: weather[0].description\n  -Wind speed: wind.speed\n-Summarize the weather in 1-2 friendly sentences.\n\nExample output:\n\n\"It's 31 degree C with clear skies and a gentle breeze of 2.5 m/s. Perfect day for a walk!.\"\n\nOnly use 'getWeather' if you have the city name. Don't guess "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fa1f1243-0467-4f52-87ac-eb549ee164ce",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "ab64312a-a1bd-445c-92a3-8d5d9b0f8714",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "NlQ4i2sMOvcSno3U",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "b76f6601-e0d1-4084-ad98-0a4edd99ff9e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "cityName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}",
+        "language": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Language', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.openWeatherMapTool",
+      "typeVersion": 1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "3b944bf4-aec8-4039-9c22-bf97b49e745a",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "Pb06DQMsbTWVmoRW",
+          "name": "OpenWeatherMap account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "048a5bc4-722d-40e5-b404-860b3668c98c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7acdc695dcb5e9c0ceb23911dd0b792cd4ce44a0b4eb278fc08056a08393c153"
+  },
+  "id": "pHxaNgZ8YDCkf37n",
+  "tags": []
+}
